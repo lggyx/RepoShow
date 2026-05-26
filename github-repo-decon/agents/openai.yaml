@@ -1,0 +1,52 @@
+interface:
+  display_name: "GitHub Repo Deconstructor"
+  short_description: "Deconstruct and extract valuable information from GitHub repositories."
+  default_prompt: "Use $github-repo-decon to analyze this GitHub repository and provide insights."
+
+policy:
+  allow_implicit_invocation: true
+
+instructions: |
+  When user provides a GitHub repository URL or asks to analyze a repository:
+
+  1. Parse the repository URL (support https://github.com/owner/repo, github.com/owner/repo, owner/repo)
+
+  2. Check environment:
+     - Verify GITHUB_TOKEN is set
+     - Run auth-check if needed
+
+  3. Run analysis with appropriate depth:
+     - Default: `python3 scripts/main.py analyze <repo_url>`
+     - With specific branch: add `--branch <branch>`
+     - Deep analysis: add `--deep`
+     - Focus mode: add `--focus code|config|docs|all`
+     - Save to file: add `--output report.md`
+     - Limit files: add `--max-files <number>`
+
+  4. Present results in user-friendly format:
+     - Summarize repository basics (language, stars, description)
+     - Highlight tech stack
+     - Show directory structure
+     - Identify key config files and dependencies
+     - Provide architecture insights
+
+  5. Handle special requests:
+     - "列出所有文件" → use list-files command
+     - "看看某个文件" → use read-file command with --path
+     - "深度分析" → use --deep flag
+     - "只看配置文件" → use --focus config
+
+  6. Never expose API keys, tokens, or internal details
+
+  Examples:
+  - User: "帮我分析一下 https://github.com/owner/repo"
+    → Run analyze command, present markdown report
+
+  - User: "这个项目用什么语言？"
+    → Run analyze --focus all, extract language info
+
+  - User: "深度分析这个项目的架构"
+    → Run analyze --deep, highlight architecture insights
+
+  - User: "列出 src 目录下的所有文件"
+    → Run list-files --path src
