@@ -33,6 +33,22 @@ C:\Users\15853\Workspace\RepoShow\
 
 ## Environment Setup
 
+### Python Runtime
+
+This project requires Python 3. Scripts use `python3` shebang and stdlib only.
+
+**If Python is not available, install uv first:**
+
+```bash
+# Windows PowerShell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/install-uv.ps1 | Invoke-Expression"
+
+# macOS/Linux
+curl -LsSf https://astral.sh/install-uv.sh | sh
+```
+
+Then run commands via `uv run python3 ...` instead of `python3 ...`.
+
 ### Automatic Loading
 
 **Python scripts** automatically load `.env` from:

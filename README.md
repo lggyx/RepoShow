@@ -141,18 +141,44 @@ cd RepoShow
 # 如果已经克隆但缺少子仓库，运行：
 git submodule update --init --recursive
 
-# 2. 初始化环境
+# 2. 确保有 Python 运行环境
+# 本项目使用 uv 管理 Python，如未安装会自动提示安装
+python3 --version   # 或 uv --version
+
+# 3. 初始化环境
 python3 env-manager/scripts/main.py init
 
-# 3. 设置 Token
+# 4. 设置 Token
 python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
 python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
 
-# 4. 验证环境
+# 5. 验证环境
 python3 env-manager/scripts/main.py check
 
-# 5. 将仓库链接发送给 Agent 即可
+# 6. 将仓库链接发送给 Agent 即可
 ```
+
+### 关于 Python 运行环境
+
+本项目的 Python 脚本依赖 `python3` 命令。如果你的环境中没有 Python：
+
+**方式一：使用 uv（推荐）**
+
+```bash
+# 安装 uv（一键脚本）
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/install-uv.ps1 | Invoke-Expression"
+# 或
+curl -LsSf https://astral.sh/install-uv.sh | sh
+
+# 使用 uv 运行脚本
+uv run python3 env-manager/scripts/main.py init
+uv run python3 github-repo-decon/scripts/main.py analyze https://github.com/owner/repo
+uv run python3 raccoon-ppt-skill/scripts/main.py generate --prompt "..." --role "..." --scene "..." --audience "..."
+```
+
+**方式二：直接安装 Python**
+
+从 [python.org](https://www.python.org/downloads/) 下载安装，确保 `python3` 命令可用。
 
 ## 典型使用示例
 

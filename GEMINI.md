@@ -16,14 +16,14 @@ cd RepoShow
 # If already cloned without submodules:
 git submodule update --init --recursive
 
+# If no Python, install uv first:
+# powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/install-uv.ps1 | Invoke-Expression"
+# Run commands with: uv run python3 ...
+
 # Initialize environment
 python3 env-manager/scripts/main.py init
-
-# Set tokens
 python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
 python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
-
-# Verify
 python3 env-manager/scripts/main.py check
 ```
 
