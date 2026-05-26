@@ -1,0 +1,32 @@
+interface:
+  display_name: "Environment Manager"
+  short_description: "Central environment variable manager for the project."
+  default_prompt: "Use $env-manager to configure and validate environment variables for all skills."
+
+policy:
+  allow_implicit_invocation: true
+
+instructions: |
+  When user needs to configure or check environment variables:
+
+  1. First check if env-manager is available: `python3 scripts/main.py check`
+
+  2. Common workflows:
+     - Initial setup: `python3 scripts/main.py init`
+     - Set variable: `python3 scripts/main.py set GITHUB_TOKEN "xxx"`
+     - Check status: `python3 scripts/main.py check`
+     - List all: `python3 scripts/main.py list`
+     - Validate: `python3 scripts/main.py validate GITHUB_TOKEN`
+     - Get shell script: `python3 scripts/main.py source --shell bash`
+
+  3. After setting variables, remind user:
+     - .env file is auto-loaded by skill scripts
+     - For shell commands, use `source scripts/shell.sh` first
+
+  4. Never display full token values, only masked versions
+
+  Examples:
+  - User: "帮我配置环境变量" → Run init or set commands
+  - User: "检查一下环境" → Run check
+  - User: "设置 GitHub Token" → Run set GITHUB_TOKEN
+  - User: "怎么加载环境变量？" → Explain .env auto-loading and shell source
