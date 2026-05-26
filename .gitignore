@@ -1,20 +1,27 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-.env
-.env.local
-.env.*.local
 .venv
 env/
 venv/
 output/
+
+# Editor
 *.swp
 *.swo
 *~
 .DS_Store
 Thumbs.db
+
+# Generated artifacts
 *.pptx
 *.pdf
 *.tmp
