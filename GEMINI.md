@@ -9,6 +9,13 @@ Multi-skill project: transform GitHub repositories into PPT presentations.
 ## Quick Start
 
 ```bash
+# Clone with submodules
+git clone --recursive https://github.com/your-org/RepoShow.git
+cd RepoShow
+
+# If already cloned without submodules:
+git submodule update --init --recursive
+
 # Initialize environment
 python3 env-manager/scripts/main.py init
 

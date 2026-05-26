@@ -125,8 +125,12 @@ RepoShow/
 ## 快速开始
 
 ```bash
-# 1. 进入项目目录
+# 1. 克隆项目（包含子仓库）
+git clone --recursive https://github.com/your-org/RepoShow.git
 cd RepoShow
+
+# 如果已经克隆但缺少子仓库，运行：
+git submodule update --init --recursive
 
 # 2. 初始化环境
 python3 env-manager/scripts/main.py init

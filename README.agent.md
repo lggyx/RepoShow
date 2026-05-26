@@ -44,6 +44,23 @@ RepoShow/
 - Python scripts: auto-load `.env` from `scripts/.env`, `<skill-root>/.env`, or `.env` (project root)
 - Shell: `source scripts/load-env.sh` (bash/zsh) or `. scripts/load-env.ps1` (powershell)
 
+## Quick Start
+
+```bash
+# Clone with submodules (recommended)
+git clone --recursive https://github.com/your-org/RepoShow.git
+cd RepoShow
+
+# If already cloned without submodules:
+git submodule update --init --recursive
+
+# Initialize environment
+python3 env-manager/scripts/main.py init
+python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+python3 env-manager/scripts/main.py check
+```
+
 ## Agent Workflow
 
 ### 1. Environment Setup (First Run)

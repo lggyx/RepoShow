@@ -6,28 +6,21 @@ Multi-skill project: GitHub repo → PPT presentation.
 
 Skills: env-manager, github-repo-decon, raccoon-ppt
 
-## Environment
-
-Auto-loads `.env` from project root. Required:
-
-- `GITHUB_TOKEN` - GitHub PAT
-- `RACCOON_API_TOKEN` - 小浣熊 PPT API
-
-## Commands
+## Setup
 
 ```bash
-# Setup
+# Clone with submodules
+git clone --recursive https://github.com/your-org/RepoShow.git
+cd RepoShow
+
+# If already cloned without submodules:
+git submodule update --init --recursive
+
+# Initialize environment
 python3 env-manager/scripts/main.py init
 python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
 python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
 python3 env-manager/scripts/main.py check
-
-# Analyze repo
-python3 github-repo-decon/scripts/main.py analyze https://github.com/owner/repo
-
-# Generate PPT
-python3 raccoon-ppt-skill/scripts/main.py generate \
-  --prompt "..." --role "..." --scene "..." --audience "..."
 ```
 
 ## Workflow
