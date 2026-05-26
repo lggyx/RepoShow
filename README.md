@@ -32,6 +32,15 @@ RACCOON_API_TOKEN="你的小浣熊Token"
 RACCOON_API_HOST="https://xiaohuanxiong.com"
 ```
 
+#### Token 说明
+
+| Token | 必需 | 说明 | 获取方式 |
+|-------|------|------|----------|
+| `GITHUB_TOKEN` | **可选（推荐）** | GitHub API 访问令牌。未配置时每小时限 60 次请求，配置后限 5000 次 | [GitHub Settings → Tokens](https://github.com/settings/tokens) |
+| `RACCOON_API_TOKEN` | **必需** | 小浣熊 PPT 生成 API Token，不配置则无法生成 PPT | [小浣熊平台](https://xiaohuanxiong.com) |
+
+**注意：** 如果只是使用 `github-repo-decon` 分析公开仓库，可以暂不配置 `GITHUB_TOKEN`，但遇到速率限制（每小时 60 次）后需要配置。
+
 ### 2. 发送仓库链接
 
 直接将任意 GitHub 仓库链接发送给 Agent：

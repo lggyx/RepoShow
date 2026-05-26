@@ -36,8 +36,8 @@ python3 scripts/main.py check
 
 | 变量 | 必需 | 使用方 | 说明 |
 |------|------|--------|------|
-| `GITHUB_TOKEN` | 是 | github-repo-decon | GitHub Personal Access Token |
-| `RACCOON_API_TOKEN` | 是 | raccoon-ppt | 小浣熊 PPT API Token |
+| `GITHUB_TOKEN` | 可选（推荐） | github-repo-decon | 未配置时每小时限 60 次请求，配置后限 5000 次。获取：https://github.com/settings/tokens |
+| `RACCOON_API_TOKEN` | 必需 | raccoon-ppt | 小浣熊 PPT API Token，获取：https://xiaohuanxiong.com |
 | `RACCOON_API_HOST` | 否 | raccoon-ppt | 小浣熊 API 地址（默认 https://xiaohuanxiong.com） |
 
 ## 子命令

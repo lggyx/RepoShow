@@ -36,7 +36,7 @@ RepoShow/
 
 | Variable | Required | Used By | Default |
 |----------|----------|---------|---------|
-| `GITHUB_TOKEN` | Yes | github-repo-decon | - |
+| `GITHUB_TOKEN` | Optional (recommended) | github-repo-decon | - |
 | `RACCOON_API_TOKEN` | Yes | raccoon-ppt | - |
 | `RACCOON_API_HOST` | No | raccoon-ppt | https://xiaohuanxiong.com |
 
