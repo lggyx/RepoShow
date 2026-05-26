@@ -5,6 +5,13 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $envManager = Join-Path $scriptDir "env-manager"
 $shellScript = Join-Path $envManager "scripts/shell.ps1"
 
+# 将项目 scripts/ 加入 PATH 最前面，确保 python3 通过 uv 执行
+$currentPath = [System.Environment]::GetEnvironmentVariable("Path", "Process")
+if ($currentPath -notlike "*$scriptDir*") {
+    [System.Environment]::SetEnvironmentVariable("Path", "$scriptDir;$currentPath", "Process")
+    Write-Host "✅ uv python3 shim 已激活（$scriptDir\python3.cmd）"
+}
+
 if (Test-Path $shellScript) {
     . $shellScript
 } else {

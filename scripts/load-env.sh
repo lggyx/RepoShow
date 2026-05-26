@@ -5,6 +5,9 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_MANAGER="$SCRIPT_DIR/env-manager"
 
+# 将项目 scripts/ 加入 PATH 最前面，确保 python3 通过 uv 执行
+export PATH="$SCRIPT_DIR:$PATH"
+
 if [ -f "$ENV_MANAGER/scripts/shell.sh" ]; then
     source "$ENV_MANAGER/scripts/shell.sh"
 else
@@ -19,3 +22,5 @@ else
         echo "   请先运行: cd $SCRIPT_DIR/env-manager && python3 scripts/main.py init"
     fi
 fi
+
+echo "✅ uv python3 shim 已激活（$SCRIPT_DIR/python3）"

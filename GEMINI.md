@@ -21,25 +21,24 @@ git submodule update --init --recursive
 # Run commands with: uv run python3 ...
 
 # Initialize environment
-python3 env-manager/scripts/main.py init
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
-python3 env-manager/scripts/main.py check
+uv run python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+uv run python3 env-manager/scripts/main.py check
 ```
 
-## Agent Workflow
+## Workflow
 
-1. **Analyze repo:** `python3 github-repo-decon/scripts/main.py analyze <repo_url>`
+1. **Analyze repo:** `uv run python3 github-repo-decon/scripts/main.py analyze <repo_url>`
 2. **Ask preferences:** style, role, audience, focus
-3. **Generate PPT:** `python3 raccoon-ppt-skill/scripts/main.py generate --prompt "..." --role "..." --scene "..." --audience "..."`
+3. **Generate PPT:** `uv run python3 raccoon-ppt-skill/scripts/main.py generate --prompt "..." --role "..." --scene "..." --audience "..."`
 4. **Open file:** Use system open command on downloaded .pptx
 
-## Environment Variables
+## uv python3 Enforcement
 
-| Variable | Required | Default |
-|----------|----------|---------|
-| `GITHUB_TOKEN` | Yes | - |
-| `RACCOON_API_TOKEN` | Yes | - |
-| `RACCOON_API_HOST` | No | https://xiaohuanxiong.com |
+This project uses shims to force all `python3` calls through `uv`:
 
-Auto-loaded from `.env` in project root.
+- `scripts/python3` (Unix) / `scripts/python3.cmd` (Windows)
+- After sourcing `load-env.sh` or `load-env.ps1`, the project `scripts/` dir is prepended to PATH
+- This means any `python3` invocation (including from submodules like `raccoon-ppt-skill`) is routed through `uv run python3`
+- No changes needed in submodule files

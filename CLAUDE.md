@@ -66,6 +66,8 @@ source scripts/load-env.sh
 . scripts/load-env.ps1
 ```
 
+**Note:** The loader prepends `scripts/` to PATH, so all `python3` calls (including from submodules) are automatically routed through `uv`.
+
 ### Required Environment Variables
 
 | Variable | Required | Used By | Description |

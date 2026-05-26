@@ -21,10 +21,21 @@ git submodule update --init --recursive
 # Run commands with: uv run python3 ...
 
 # Initialize environment
-python3 env-manager/scripts/main.py init
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
-python3 env-manager/scripts/main.py check
+uv run python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+uv run python3 env-manager/scripts/main.py check
+```
+
+## Commands
+
+```bash
+# Analyze repo
+uv run python3 github-repo-decon/scripts/main.py analyze <repo_url> [--deep]
+
+# Generate PPT
+uv run python3 raccoon-ppt-skill/scripts/main.py generate \
+  --prompt "..." --role "..." --scene "..." --audience "..."
 ```
 
 ## Workflow

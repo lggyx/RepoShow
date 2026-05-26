@@ -2,24 +2,21 @@
 
 Transform GitHub repositories into PPT presentations.
 
-## Setup
+## Commands
 
 ```bash
-# Clone with submodules
-git clone --recursive https://github.com/your-org/RepoShow.git
-cd RepoShow
+# Setup environment
+uv run python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+uv run python3 env-manager/scripts/main.py check
 
-# If already cloned without submodules:
-git submodule update --init --recursive
+# Analyze repo
+uv run python3 github-repo-decon/scripts/main.py analyze <repo_url> [--deep]
 
-# If no Python, install uv first:
-# powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/install-uv.ps1 | Invoke-Expression"
-
-# Initialize environment
-python3 env-manager/scripts/main.py init
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
-python3 env-manager/scripts/main.py check
+# Generate PPT
+uv run python3 raccoon-ppt-skill/scripts/main.py generate \
+  --prompt "..." --role "..." --scene "..." --audience "..."
 ```
 
 ## Workflow
@@ -32,8 +29,8 @@ python3 env-manager/scripts/main.py check
 
 ## Env Vars
 
-- `GITHUB_TOKEN` (required)
-- `RACCOON_API_TOKEN` (required)
-- `RACCOON_API_HOST` (optional)
+- GITHUB_TOKEN (optional but recommended)
+- RACCOON_API_TOKEN (required)
+- RACCOON_API_HOST (optional)
 
 Auto-loaded from `.env`.

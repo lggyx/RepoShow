@@ -1,0 +1,11 @@
+#!/bin/bash
+# uv python3 wrapper - 确保所有 python3 调用都通过 uv 执行
+# 放在项目 scripts/ 目录，由 load-env.sh 加入 PATH
+
+if command -v uv &>/dev/null; then
+    exec uv run python3 "$@"
+else
+    echo "错误: 未找到 uv，请先安装 uv" >&2
+    echo "  powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/install-uv.ps1 | Invoke-Expression\"" >&2
+    exit 1
+fi

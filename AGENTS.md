@@ -66,6 +66,8 @@ source scripts/load-env.sh
 . scripts/load-env.ps1
 ```
 
+**Note:** After sourcing, the project's `scripts/` directory is prepended to PATH. This means any `python3` invocation (including from submodules like `raccoon-ppt-skill`) will be routed through `uv run python3` automatically.
+
 ### Required Environment Variables
 
 | Variable | Required | Used By | Description |

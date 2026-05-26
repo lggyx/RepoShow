@@ -16,10 +16,10 @@
 
 ```bash
 cd RepoShow
-python3 env-manager/scripts/main.py init
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "你的GitHub Token"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "你的小浣熊Token"
-python3 env-manager/scripts/main.py check
+uv run python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "你的GitHub Token"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "你的小浣熊Token"
+uv run python3 env-manager/scripts/main.py check
 ```
 
 **方式二：直接编辑 `.env` 文件**
@@ -92,10 +92,10 @@ Agent 会展示风格选项供你选择：
 
 ```bash
 # 查看任务进度
-python3 raccoon-ppt-skill/scripts/main.py list-jobs
+uv run python3 raccoon-ppt-skill/scripts/main.py list-jobs
 
 # 查询单个任务
-python3 raccoon-ppt-skill/scripts/main.py check-job --state-path ./output/jobs/job_xxx.json
+uv run python3 raccoon-ppt-skill/scripts/main.py check-job --state-path ./output/jobs/job_xxx.json
 ```
 
 ## 项目结构
@@ -111,7 +111,10 @@ RepoShow/
 ├── GEMINI.md                 # Gemini CLI agent 指令
 ├── scripts/
 │   ├── load-env.sh           # Bash/Zsh 环境加载器
-│   └── load-env.ps1          # PowerShell 环境加载器
+│   ├── load-env.ps1          # PowerShell 环境加载器
+│   ├── python3               # uv python3 shim (Unix)
+│   ├── python3.cmd           # uv python3 shim (Windows CMD)
+│   └── python3.ps1           # uv python3 shim (PowerShell)
 ├── env-manager/              # 环境变量管理
 │   ├── SKILL.md
 │   └── scripts/main.py
@@ -127,9 +130,24 @@ RepoShow/
 
 | 变量 | 必需 | 说明 |
 |------|------|------|
-| `GITHUB_TOKEN` | 是 | GitHub Personal Access Token |
-| `RACCOON_API_TOKEN` | 是 | 小浣熊 PPT API Token |
+| `GITHUB_TOKEN` | 可选（推荐） | GitHub Personal Access Token |
+| `RACCOON_API_TOKEN` | 必需 | 小浣熊 PPT API Token |
 | `RACCOON_API_HOST` | 否 | 小浣熊 API 地址（默认 https://xiaohuanxiong.com） |
+
+## uv python3 强制路由机制
+
+本项目在 `scripts/` 目录下放置了 `python3` shim 文件（Unix `python3`、Windows `python3.cmd`、PowerShell `python3.ps1`）。
+
+**工作原理：**
+1. 执行 `source scripts/load-env.sh`（Bash）或 `. scripts/load-env.ps1`（PowerShell）后，项目 `scripts/` 目录会被加入 `PATH` 最前面
+2. 此后所有 `python3` 命令（包括 `raccoon-ppt-skill` 等子仓库内部的调用）都会优先命中本项目 shim
+3. shim 内部调用 `uv run python3 ...`，强制使用 uv 管理 Python 运行时
+4. 如果未安装 uv，shim 会输出安装指引并报错退出
+
+**效果：**
+- 无需修改 `raccoon-ppt-skill` 等子仓库代码
+- 全局统一使用 uv 管理 Python
+- 子仓库内的 `python3` 调用自动走 uv
 
 ## 快速开始
 
@@ -143,17 +161,17 @@ git submodule update --init --recursive
 
 # 2. 确保有 Python 运行环境
 # 本项目使用 uv 管理 Python，如未安装会自动提示安装
-python3 --version   # 或 uv --version
+uv run python3 --version   # 或 uv --version
 
 # 3. 初始化环境
-python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py init
 
 # 4. 设置 Token
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
 
 # 5. 验证环境
-python3 env-manager/scripts/main.py check
+uv run python3 env-manager/scripts/main.py check
 
 # 6. 将仓库链接发送给 Agent 即可
 ```

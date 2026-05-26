@@ -40,9 +40,15 @@ RepoShow/
 | `RACCOON_API_TOKEN` | Yes | raccoon-ppt | - |
 | `RACCOON_API_HOST` | No | raccoon-ppt | https://xiaohuanxiong.com |
 
-**Loading:**
-- Python scripts: auto-load `.env` from `scripts/.env`, `<skill-root>/.env`, or `.env` (project root)
-- Shell: `source scripts/load-env.sh` (bash/zsh) or `. scripts/load-env.ps1` (powershell)
+## uv python3 Enforcement
+
+This project uses shims to force all `python3` calls through `uv`:
+
+- `scripts/python3` (Unix) / `scripts/python3.cmd` (Windows) / `scripts/python3.ps1` (PowerShell)
+- After sourcing `load-env.sh` or `load-env.ps1`, the project `scripts/` dir is prepended to PATH
+- This means any `python3` invocation (including from submodules like `raccoon-ppt-skill`) is routed through `uv run python3`
+- No changes needed in submodule files
+- If uv is not installed, the shim prints an error with install instructions
 
 ## Quick Start
 
@@ -62,10 +68,10 @@ python3 --version || uv --version
 # Then run commands with: uv run python3 ...
 
 # Initialize environment
-python3 env-manager/scripts/main.py init
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
-python3 env-manager/scripts/main.py check
+uv run python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+uv run python3 env-manager/scripts/main.py check
 ```
 
 ## Agent Workflow
@@ -74,14 +80,14 @@ python3 env-manager/scripts/main.py check
 
 ```bash
 # Initialize .env
-python3 env-manager/scripts/main.py init
+uv run python3 env-manager/scripts/main.py init
 
 # Set required tokens
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
+uv run python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
+uv run python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
 
 # Verify
-python3 env-manager/scripts/main.py check
+uv run python3 env-manager/scripts/main.py check
 ```
 
 ### 2. Repository Analysis
@@ -89,7 +95,7 @@ python3 env-manager/scripts/main.py check
 When user sends a GitHub repo URL:
 
 ```bash
-python3 github-repo-decon/scripts/main.py analyze <repo_url> [--deep] [--focus code|config|docs]
+uv run python3 github-repo-decon/scripts/main.py analyze <repo_url> [--deep] [--focus code|config|docs]
 ```
 
 **Supported URL formats:**
@@ -116,7 +122,7 @@ After analysis, ask user for preferences:
 Then generate PPT:
 
 ```bash
-python3 raccoon-ppt-skill/scripts/main.py generate \
+uv run python3 raccoon-ppt-skill/scripts/main.py generate \
   --prompt "基于 [repo] 分析结果生成PPT" \
   --role "角色" \
   --scene "场景" \
@@ -125,9 +131,9 @@ python3 raccoon-ppt-skill/scripts/main.py generate \
 ```
 
 **Status management:**
-- Check status: `python3 raccoon-ppt-skill/scripts/main.py list-jobs`
-- Check job: `python3 raccoon-ppt-skill/scripts/main.py check-job --state-path <path>`
-- Resume: `python3 raccoon-ppt-skill/scripts/main.py generate --prompt "补充内容" --resume-state <path>`
+- Check status: `uv run python3 raccoon-ppt-skill/scripts/main.py list-jobs`
+- Check job: `uv run python3 raccoon-ppt-skill/scripts/main.py check-job --state-path <path>`
+- Resume: `uv run python3 raccoon-ppt-skill/scripts/main.py generate --prompt "补充内容" --resume-state <path>`
 
 ### 4. Open PPT
 
