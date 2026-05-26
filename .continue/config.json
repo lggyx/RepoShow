@@ -1,0 +1,13 @@
+{
+  "project": "RepoShow",
+  "description": "Transform GitHub repositories into PPT presentations",
+  "skills": ["env-manager", "github-repo-decon", "raccoon-ppt"],
+  "env": ["GITHUB_TOKEN", "RACCOON_API_TOKEN", "RACCOON_API_HOST"],
+  "commands": {
+    "init": "python3 env-manager/scripts/main.py init",
+    "set": "python3 env-manager/scripts/main.py set {key} {value}",
+    "check": "python3 env-manager/scripts/main.py check",
+    "analyze": "python3 github-repo-decon/scripts/main.py analyze {repo_url}",
+    "generate": "python3 raccoon-ppt-skill/scripts/main.py generate --prompt \"{prompt}\" --role \"{role}\" --scene \"{scene}\" --audience \"{audience}\""
+  }
+}
