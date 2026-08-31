@@ -25,3 +25,10 @@ Thumbs.db
 *.pptx
 *.pdf
 *.tmp
+
+# uv / build
+.venv/
+dist/
+.pytest_cache/
+# pytest 本地 basetemp（系统 Temp 目录权限受限，见 pyproject.toml）
+.pytest-tmp/

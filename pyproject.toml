@@ -1,0 +1,40 @@
+[project]
+name = "reposhow"
+version = "0.1.0"
+description = "将 GitHub 仓库转化为 PPT 演示文稿：开源两段式链路（LLM 大纲生成 + python-pptx 渲染）"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "lggyx" }]
+requires-python = ">=3.12"
+keywords = ["ppt", "github", "presentation", "python-pptx", "llm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics :: Presentation",
+]
+dependencies = [
+    "python-pptx>=1.0.2",
+    "pydantic>=2.7",
+]
+
+[project.scripts]
+reposhow = "reposhow.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/lggyx/RepoShow"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.7.19,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --basetemp=.pytest-tmp"
