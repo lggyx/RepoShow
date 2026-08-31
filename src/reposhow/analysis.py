@@ -143,6 +143,40 @@ class RepoAnalysis:
             text = text[:max_chars] + "\n...(已截断)"
         return text
 
+    def to_dict(self) -> dict[str, Any]:
+        """结构化输出（reposhow analyze --json）。"""
+        return {
+            "owner": self.owner,
+            "name": self.name,
+            "full_name": self.full_name,
+            "description": self.description,
+            "url": self.url,
+            "primary_language": self.primary_language,
+            "language_summary": self.language_summary(),
+            "languages": dict(self.languages),
+            "stars": self.stars,
+            "forks": self.forks,
+            "open_issues": self.open_issues,
+            "license_name": self.license_name,
+            "topics": list(self.topics),
+            "created_at": self.created_at,
+            "pushed_at": self.pushed_at,
+            "default_branch": self.default_branch,
+            "size_kb": self.size_kb,
+            "total_files": self.total_files,
+            "tree_text": self.tree_text,
+            "files_sample": list(self.files_sample),
+            "commits": {
+                "fetched": self.commits.fetched,
+                "window_days": self.commits.window_days,
+                "per_week": round(self.commits.per_week, 2),
+                "last_commit_at": self.commits.last_commit_at,
+                "recent_messages": list(self.commits.recent_messages),
+            },
+            "readme_excerpt": (self.readme_text or "")[:1200],
+            "prompt_digest": self.to_prompt_digest(),
+        }
+
     def to_markdown(self) -> str:
         """分析结果的人类可读报告（reposhow analyze 子命令输出）。"""
         lines = [

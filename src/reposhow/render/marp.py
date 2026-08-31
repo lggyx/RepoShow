@@ -21,18 +21,23 @@ def detect_node() -> bool:
     return shutil.which("node") is not None
 
 
-def detect_marp() -> str | None:
-    """返回可用的 Marp CLI 启动命令（列表）或 None。"""
+def detect_marp() -> list[str] | None:
+    """返回可用的 Marp CLI 启动命令（列表）或 None。检测过程绝不抛异常。"""
     if shutil.which("marp"):
         return ["marp"]
-    if detect_node() and shutil.which("npx"):
-        # npx --no-install 只在本地已安装时可用，不会联网下载
-        probe = subprocess.run(  # noqa: S603
-            ["npx", "--no-install", "@marp-team/marp-cli", "--version"],
-            capture_output=True, text=True, timeout=30,
-        )
+    npx = shutil.which("npx")
+    if detect_node() and npx:
+        # npx --no-install 只在本地已安装时可用，不会联网下载。
+        # Windows 上 npx 是 .cmd shim，子进程启动可能直接失败，视为不可用。
+        try:
+            probe = subprocess.run(  # noqa: S603
+                [npx, "--no-install", "@marp-team/marp-cli", "--version"],
+                capture_output=True, text=True, timeout=30,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
         if probe.returncode == 0:
-            return ["npx", "--no-install", "@marp-team/marp-cli"]
+            return [npx, "--no-install", "@marp-team/marp-cli"]
     return None
 
 
@@ -89,6 +94,8 @@ def try_export_html(markdown_path: Path) -> tuple[Path | None, str]:
         )
     except subprocess.TimeoutExpired:
         return None, f"Marp 导出超时（{MARP_TIMEOUT}s），已跳过；Markdown 文件仍可手动转换。"
+    except OSError as exc:
+        return None, f"Marp 启动失败（{exc}），已跳过；Markdown 文件仍可手动转换。"
     if result.returncode != 0:
         return None, f"Marp 导出失败: {(result.stderr or result.stdout).strip()[:200]}"
     if html_path.is_file():
