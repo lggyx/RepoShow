@@ -99,8 +99,10 @@ def _add_rect(slide, left: Emu, top: Emu, width: Emu, height: Emu, color):
 
 
 def _set_kind(slide, kind: str) -> None:
-    """用一个不可见文本框标记页面类型，供读回校验。"""
-    box, tf = _add_textbox(slide, NAME_NOTES_MARKER, Inches(0), Inches(0), Inches(0.1), Inches(0.1))
+    """用一个移出画布的文本框标记页面类型，供读回校验（不可见）。"""
+    box, tf = _add_textbox(
+        slide, NAME_NOTES_MARKER, Inches(-0.6), Inches(-0.6), Inches(0.5), Inches(0.2)
+    )
     tf.text = kind
 
 
