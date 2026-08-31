@@ -24,7 +24,7 @@ dependencies = [
 reposhow = "reposhow.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/lggyx/RepoShow"
+Homepage = "https://github.com/lggyx/repo-show"
 
 [dependency-groups]
 dev = [

@@ -41,8 +41,8 @@ GitHub 仓库                LLM（OpenAI 兼容）           python-pptx
 ### 1. 安装
 
 ```bash
-git clone https://github.com/lggyx/RepoShow.git
-cd RepoShow
+git clone https://github.com/lggyx/repo-show.git
+cd repo-show
 uv sync                     # Python 3.12 + uv 工具链，自动创建虚拟环境
 ```
 
