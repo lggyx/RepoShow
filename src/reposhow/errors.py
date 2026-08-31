@@ -89,6 +89,35 @@ def github_error_for_status(status: int, detail: str) -> GitHubAPIError:
     )
 
 
+def llm_error_for_status(status: int, detail: str) -> "LLMError":
+    """把 LLM 渠道 HTTP 状态码映射为带建议的友好错误（绝不包含密钥）。"""
+    detail = detail[:200]
+    if status in (401, 403):
+        return LLMError(
+            f"LLM 渠道鉴权失败（HTTP {status}）",
+            "请检查 .env 中 OPENAI_API_KEY 是否正确、是否具备该模型权限。",
+        )
+    if status == 404:
+        return LLMError(
+            "LLM 接口路径不存在（HTTP 404）",
+            "请检查 OPENAI_BASE_URL 是否正确（通常以 /v1 结尾），以及 OPENAI_MODEL 是否为有效模型名。",
+        )
+    if status == 429:
+        return LLMError(
+            "LLM 渠道速率限制（HTTP 429）",
+            "请稍后重试，或更换渠道 / 模型。",
+        )
+    if status >= 500:
+        return LLMError(
+            f"LLM 渠道服务端错误（HTTP {status}）",
+            "上游服务暂时不可用，请稍后重试。",
+        )
+    return LLMError(
+        f"LLM 渠道返回 HTTP {status}: {detail}",
+        "请检查渠道配置后重试。",
+    )
+
+
 # ---------------------------------------------------------------------------
 # LLM 相关
 # ---------------------------------------------------------------------------

@@ -207,7 +207,10 @@ class GitHubClient:
             with request.urlopen(req, timeout=self.timeout) as resp:
                 raw = resp.read().decode("utf-8", errors="replace")
         except error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")
+            except Exception:  # fp 为空等情况下兜底
+                detail = str(getattr(exc, "msg", exc))
             try:
                 message = json.loads(detail).get("message", detail)
             except json.JSONDecodeError:
