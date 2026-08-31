@@ -1,154 +1,82 @@
-# Project Context
+# AGENTS.md — RepoShow 项目规则（唯一规则源）
 
-## Overview
+> 本文件是所有 AI 编码工具（Claude Code / Gemini CLI / Cursor / Windsurf /
+> OpenCode / Aider / Continue / GitHub Copilot 等）共享的唯一项目规则来源。
+> 其他位置的 agent 配置文件都是指向本文件的薄指针，规则只在此处维护一份。
 
-This is a multi-skill project providing:
-- **raccoon-ppt**: PPT generation via 小浣熊 OpenAPI
-- **github-repo-decon**: GitHub repository analysis and deconstruction
-- **env-manager**: Centralized environment variable management
+## 1. 项目概览
 
-## Directory Structure
+RepoShow 将任意 GitHub 仓库转化为 PPT 演示文稿，采用**纯 Python 的两段式开源链路**：
+
+1. **大纲生成**：仓库分析（README / 目录树 / 语言构成 / commits 活跃度，走 GitHub REST API）
+   → LLM（OpenAI 兼容接口，渠道可配）→ 结构化大纲 JSON（pydantic schema 校验，失败自动带反馈重试一次）；
+2. **渲染**：python-pptx 按主题模板渲染 .pptx（内置极简白 / 深色科技 / 学术风三套模板）；
+   可选 Marp 输出 HTML（自动检测 node 环境，缺省跳过）。
+
+不依赖任何第三方 PPT 云服务，不引入 node 构建链。
+
+## 2. 目录结构
 
 ```
-C:\Users\15853\Workspace\RepoShow\
-├── .env.example          # Environment variable template
-├── .gitignore
-├── AGENTS.md             # This file - Kilo/OpenClaw agent instructions
-├── CLAUDE.md             # Claude Code agent instructions
-├── scripts/
-│   ├── load-env.sh       # Bash/Zsh env loader
-│   └── load-env.ps1      # PowerShell env loader
-├── env-manager/
-│   ├── SKILL.md
-│   ├── scripts/main.py
-│   ├── scripts/shell.sh
-│   └── scripts/shell.ps1
-├── github-repo-decon/
-│   ├── SKILL.md
-│   └── scripts/main.py
-└── raccoon-ppt-skill/
-    ├── SKILL.md
-    └── scripts/main.py
+RepoShow/
+├── pyproject.toml            # 包定义（console script: reposhow）
+├── src/reposhow/
+│   ├── cli.py                # CLI 入口：generate / analyze / init
+│   ├── config.py             # .env 解析、Settings、密钥脱敏
+│   ├── errors.py             # 统一错误层级（错误 + 重试建议）
+│   ├── analysis.py           # GitHub 仓库分析（urllib + 超时，5 个 API 请求）
+│   ├── outline.py            # 大纲 schema + prompt 组装 + OpenAI 兼容 LLM 客户端
+│   ├── init_cmd.py           # reposhow init（.env 模板/合并 + 连通性检查）
+│   └── render/
+│       ├── themes.py         # 三套主题定义
+│       ├── pptx_renderer.py  # python-pptx 渲染 + read_structure 读回校验
+│       └── marp.py           # 可选 Marp（自动检测，缺省跳过）
+├── tests/                    # pytest（外部交互全部打桩，无网络）
+└── AGENTS.md                 # 本文件（唯一规则源）
 ```
 
-## Environment Setup
-
-### Python Runtime
-
-This project requires Python 3. Scripts use `python3` shebang and stdlib only (urllib, json, argparse, pathlib).
-
-**If Python is not available, install uv first:**
+## 3. 常用命令
 
 ```bash
-# Windows PowerShell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/install-uv.ps1 | Invoke-Expression"
-
-# macOS/Linux
-curl -LsSf https://astral.sh/install-uv.sh | sh
+uv sync                                   # 安装依赖（Python 3.12，自动创建 .venv）
+uv run pytest                             # 跑全部测试
+uv run reposhow init                      # 初始化/校验 .env
+uv run reposhow analyze owner/repo        # 仅生成仓库分析报告
+uv run reposhow generate owner/repo       # 全链路生成 PPT
+  # --theme minimal|dark|academic  --style  --audience  --max-slides
+  # --format pptx|marp|both  -o 输出目录  --branch  --token  --env-file  --debug
+uv tool install .                         # 全局安装 reposhow 命令
 ```
 
-Then run commands via `uv run python3 ...` instead of `python3 ...`.
+## 4. 硬性约束
 
-### Automatic Loading
+- **工具链**: Python 3.12 + uv，不引入 node 构建（Marp 仅为运行时可选检测）；
+- **依赖新增**: 仅限 python-pptx / pydantic（httpx 若已存在可复用）；网络一律用
+  stdlib urllib 且必须带超时；
+- **密钥安全**: GITHUB_TOKEN / OPENAI_* 只从 .env 或环境变量读取；
+  禁止任何密钥字面量进入代码、日志、输出、提交；展示时必须脱敏
+  （`config.mask`，前 4 位...后 4 位）；
+- **错误处理**: 新增功能必须抛出 `errors.RepoShowError` 体系内的错误，并携带
+  中文「建议」；CLI 层保证无堆栈泄漏（--debug 除外）；
+- **测试**: 外部交互（GitHub API / LLM / 网络）一律打桩；渲染类测试用
+  `render.read_structure` 读回校验；改完必须 `uv run pytest` 全绿。
 
-**Python scripts** automatically load `.env` from:
-- `scripts/.env` (skill-level)
-- `<skill-root>/.env` (parent directory)
-- `.env` (project root)
+## 5. 开发约定
 
-**Shell sessions** should source the loader before using skills:
+- Conventional Commits（feat/fix/refactor/docs/build/test/chore），
+  一个功能单元一个提交；提交信息说明动机与验证方式；
+- 每个功能单元的验证闭环：实现 → pytest 全绿 → 真实环境运行时验证
+  （真实仓库走 GitHub API；LLM 无配置时用本地打桩服务器）→ 再提交；
+- 大纲 JSON 的字段语义变化必须同步更新 `outline.OUTLINE_SYSTEM_PROMPT` 与测试；
+- 渲染 shape 命名（`reposhow-*`）是读回校验的契约，勿随意改名。
 
-```bash
-# Bash/Zsh
-source scripts/load-env.sh
+## 6. 文档与配置
 
-# PowerShell
-. scripts/load-env.ps1
-```
-
-**Note:** After sourcing, the project's `scripts/` directory is prepended to PATH. This means any `python3` invocation (including from submodules like `raccoon-ppt-skill`) will be routed through `uv run python3` automatically.
-
-### Required Environment Variables
-
-| Variable | Required | Used By | Description |
-|----------|----------|---------|-------------|
-| `GITHUB_TOKEN` | Yes | github-repo-decon | GitHub Personal Access Token |
-| `RACCOON_API_TOKEN` | Yes | raccoon-ppt | 小浣熊 PPT API Token |
-| `RACCOON_API_HOST` | No | raccoon-ppt | 小浣熊 API endpoint (default: https://xiaohuanxiong.com) |
-
-## Available Skills
-
-### 1. env-manager
-
-Central environment management.
-
-```bash
-python3 scripts/main.py init        # Initialize .env
-python3 scripts/main.py set KEY VAL # Set variable
-python3 scripts/main.py check       # Check status
-python3 scripts/main.py validate KEY # Validate format
-python3 scripts/main.py source --shell bash  # Output shell loader
-```
-
-### 2. github-repo-decon
-
-Analyze GitHub repositories.
-
-```bash
-python3 scripts/main.py analyze https://github.com/owner/repo
-python3 scripts/main.py analyze https://github.com/owner/repo --deep
-python3 scripts/main.py list-files https://github.com/owner/repo --path src
-python3 scripts/main.py read-file https://github.com/owner/repo --path README.md
-```
-
-### 3. raccoon-ppt
-
-Generate PPT presentations.
-
-```bash
-python3 scripts/main.py generate \
-  --prompt "帮我做一份AI Agent培训PPT" \
-  --role "培训师" \
-  --scene "培训教学" \
-  --audience "公司内部"
-```
-
-## Conventions
-
-### Python
-
-- All scripts use `python3` shebang
-- No external dependencies (stdlib only: urllib, json, argparse, pathlib)
-- Environment variables loaded automatically from `.env`
-- Error messages go to stderr, results to stdout
-
-### Shell
-
-- Bash/Zsh: `scripts/load-env.sh`
-- PowerShell: `scripts/load-env.ps1`
-- After sourcing, all skill commands available without extra setup
-
-### Git
-
-- `.env` is gitignored
-- `.env.example` contains template
-- Work in feature branches, PR to main
-
-## Agent Instructions
-
-When user requests involve:
-- **GitHub analysis** → use `github-repo-decon` skill
-- **PPT generation** → use `raccoon-ppt` skill
-- **Environment setup/check** → use `env-manager` skill
-- **New skill development** → follow existing skill structure
-
-Always ensure environment is loaded before running skill commands:
-1. For Python: automatic via `.env` auto-loading
-2. For Shell: source `scripts/load-env.sh` or `. scripts/load-env.ps1`
-
-## Notes
-
-- This project follows the skill structure of `raccoon-ppt-skill` (SenseTime-Copilot)
-- Each skill is self-contained in its own directory
-- `env-manager` is the central coordination point for credentials
-- For Kilo-specific commands and agents, see `.kilo/` directory
+- `README.md`：面向使用者的中文文档（安装、配置、使用、模板效果）；
+- `AGENTS.md`：本文件，agent 规则唯一来源；
+- 薄指针文件（只含一行引用，规则改动无需同步）：
+  `CLAUDE.md`、`GEMINI.md`、`.cursor/rules/reposhow.mdc`、
+  `.windsurf/rules/reposhow.md`、`.opencode/AGENTS.md`、
+  `.aider.instructions.md`、`.github/copilot-instructions.md`、
+  `.continue/config.json`；
+- `.env.example`：环境变量模板；`.env` 永不入库（已在 .gitignore）。

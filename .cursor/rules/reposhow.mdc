@@ -1,39 +1,6 @@
-# RepoShow
+---
+description: RepoShow 项目规则
+alwaysApply: true
+---
 
-Transform GitHub repositories into PPT presentations.
-
-## Setup
-
-```bash
-# Clone with submodules (recommended)
-git clone --recursive https://github.com/your-org/RepoShow.git
-cd RepoShow
-
-# If already cloned without submodules:
-git submodule update --init --recursive
-
-# If no Python, install uv first:
-# powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/install-uv.ps1 | Invoke-Expression"
-
-# Initialize environment
-python3 env-manager/scripts/main.py init
-python3 env-manager/scripts/main.py set GITHUB_TOKEN "ghp_xxx"
-python3 env-manager/scripts/main.py set RACCOON_API_TOKEN "xxx"
-python3 env-manager/scripts/main.py check
-```
-
-## Workflow
-
-1. User provides GitHub repo URL
-2. Analyze with github-repo-decon
-3. Ask user for PPT style preferences
-4. Generate with raccoon-ppt
-5. Open downloaded file
-
-## Environment Variables
-
-- `GITHUB_TOKEN` (required)
-- `RACCOON_API_TOKEN` (required)
-- `RACCOON_API_HOST` (optional, default: https://xiaohuanxiong.com)
-
-Auto-loaded from `.env` in project root.
+本项目的全部 agent 规则只维护在 **AGENTS.md**（唯一规则源），请先阅读该文件：`AGENTS.md`

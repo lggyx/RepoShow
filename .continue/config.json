@@ -1,13 +1,11 @@
 {
   "project": "RepoShow",
-  "description": "Transform GitHub repositories into PPT presentations",
-  "skills": ["env-manager", "github-repo-decon", "raccoon-ppt"],
-  "env": ["GITHUB_TOKEN", "RACCOON_API_TOKEN", "RACCOON_API_HOST"],
+  "description": "将 GitHub 仓库转化为 PPT 演示文稿（LLM 大纲 + python-pptx 渲染）",
+  "instructions": "全部 agent 规则只维护在 AGENTS.md（唯一规则源），请先阅读 AGENTS.md",
   "commands": {
-    "init": "python3 env-manager/scripts/main.py init",
-    "set": "python3 env-manager/scripts/main.py set {key} {value}",
-    "check": "python3 env-manager/scripts/main.py check",
-    "analyze": "python3 github-repo-decon/scripts/main.py analyze {repo_url}",
-    "generate": "python3 raccoon-ppt-skill/scripts/main.py generate --prompt \"{prompt}\" --role \"{role}\" --scene \"{scene}\" --audience \"{audience}\""
+    "test": "uv run pytest",
+    "init": "uv run reposhow init",
+    "analyze": "uv run reposhow analyze {repo_url}",
+    "generate": "uv run reposhow generate {repo_url}"
   }
 }
