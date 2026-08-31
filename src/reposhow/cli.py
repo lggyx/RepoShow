@@ -20,6 +20,7 @@ from . import __version__
 from .analysis import GitHubClient, analyze_repo
 from .config import Settings
 from .errors import RepoShowError
+from .init_cmd import cmd_init
 from .outline import build_llm_client, generate_outline
 from .render import DEFAULT_THEME, THEMES, render_outline, to_marp_markdown, try_export_html
 
@@ -166,6 +167,15 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--token", help="覆盖 GITHUB_TOKEN")
     analyze.add_argument("--env-file", help="指定 .env 文件路径")
     analyze.set_defaults(func=cmd_analyze)
+
+    init = subparsers.add_parser(
+        "init",
+        help="初始化 .env 并校验 GITHUB_TOKEN 与 LLM 渠道连通性",
+        parents=[common],
+    )
+    init.add_argument("--dir", help="项目目录（默认当前目录）")
+    init.add_argument("--check-only", action="store_true", help="只检查，不写入/修改 .env")
+    init.set_defaults(func=cmd_init)
 
     return parser
 
